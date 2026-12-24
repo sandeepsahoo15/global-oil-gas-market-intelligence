@@ -1,0 +1,19 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["DataFolder", "Country", "Year", "Energy", "Price", "Forecast", "Forecast score"]
+
+ref table Country
+ref table Year
+ref table Energy
+ref table Price
+ref table Forecast
+ref table 'Forecast score'
+
