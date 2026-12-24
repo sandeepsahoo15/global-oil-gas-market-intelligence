@@ -1,0 +1,58 @@
+table 'Forecast score'
+	lineageTag: c75f27f3-6ffc-5837-8889-c9e3eacf84d0
+
+	column Country
+		dataType: string
+		lineageTag: 7642a924-c080-5d58-a7db-958ce30effa3
+		summarizeBy: none
+		sourceColumn: Country
+
+	column Stage
+		dataType: string
+		lineageTag: 867bd76f-1e21-5018-938f-66a586173394
+		summarizeBy: none
+		sourceColumn: Stage
+
+	column Method
+		dataType: string
+		lineageTag: 577f5679-7b12-581f-8c7a-c0f7e31db29a
+		summarizeBy: none
+		sourceColumn: Method
+
+	column MAE
+		dataType: double
+		lineageTag: 828e4409-3c19-50f7-86da-4f16d1f9036c
+		summarizeBy: none
+		sourceColumn: MAE
+
+	column RMSE
+		dataType: double
+		lineageTag: a7c473c4-75c7-5184-b845-b85477ddad67
+		summarizeBy: none
+		sourceColumn: RMSE
+
+	column MAPE
+		dataType: double
+		lineageTag: c0ef5677-e6fd-55c4-af95-b3104ebedaa1
+		summarizeBy: none
+		sourceColumn: MAPE
+
+	column Chosen
+		dataType: string
+		lineageTag: 8003e809-61b1-53f2-9229-00054ab2cb53
+		summarizeBy: none
+		sourceColumn: Chosen
+
+	partition 'Forecast score' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\forecast_score.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    // "en-US" reads the decimal points correctly on every computer.
+				    Typed = Table.TransformColumnTypes(Headers, {{"country", type text}, {"stage", type text}, {"method", type text}, {"MAE", type number}, {"RMSE", type number}, {"MAPE", type number}, {"chosen", type text}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"country", "Country"}, {"stage", "Stage"}, {"method", "Method"}, {"chosen", "Chosen"}})
+				in
+				    Renamed
+
+	annotation PBI_ResultType = Table

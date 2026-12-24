@@ -1,0 +1,6 @@
+/// The folder that holds the CSV files. Change it to the full path of data\powerbi on your computer.
+expression DataFolder = "C:\global-oil-gas-market-intelligence\data\powerbi" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 926eac02-d5ee-564e-9a51-fc547a964aef
+
+	annotation PBI_ResultType = Text
+

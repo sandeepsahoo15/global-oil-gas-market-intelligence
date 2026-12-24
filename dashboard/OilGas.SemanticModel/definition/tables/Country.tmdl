@@ -1,0 +1,67 @@
+table Country
+	lineageTag: 397ed73a-0c7f-5ea9-bb01-7099212cde6d
+
+	column Country
+		dataType: string
+		isKey
+		lineageTag: 19dbba75-354a-5803-b594-20ae6fe84b49
+		summarizeBy: none
+		sourceColumn: Country
+
+	column 'Row type'
+		dataType: string
+		lineageTag: e5b7e6b3-77f0-5a16-b17f-658daab6fcf5
+		summarizeBy: none
+		sourceColumn: Row type
+
+	column Region
+		dataType: string
+		lineageTag: cffc3908-b711-57a8-9de5-b5661a7ccb06
+		summarizeBy: none
+		sourceColumn: Region
+
+	column 'OPEC flag'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 90822db3-1598-5a55-bb1d-dd2d4b509a99
+		summarizeBy: none
+		sourceColumn: OPEC flag
+
+	column 'OECD flag'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4937afc0-134a-5632-821f-21609aa0ba7f
+		summarizeBy: none
+		sourceColumn: OECD flag
+
+	column 'EU flag'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f2183482-724f-53b6-9e1a-482472b4f778
+		summarizeBy: none
+		sourceColumn: EU flag
+
+	column 'CIS flag'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2aae8f6c-b530-574d-9409-296959e9b218
+		summarizeBy: none
+		sourceColumn: CIS flag
+
+	partition Country = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\country.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    // "en-US" reads the decimal points correctly on every computer.
+				    Typed = Table.TransformColumnTypes(Headers, {{"country", type text}, {"row_type", type text}, {"region", type text}, {"opec", Int64.Type}, {"oecd", Int64.Type}, {"eu", Int64.Type}, {"cis", Int64.Type}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"country", "Country"}, {"row_type", "Row type"}, {"region", "Region"}, {"opec", "OPEC flag"}, {"oecd", "OECD flag"}, {"eu", "EU flag"}, {"cis", "CIS flag"}})
+				in
+				    Renamed
+
+	annotation PBI_ResultType = Table
