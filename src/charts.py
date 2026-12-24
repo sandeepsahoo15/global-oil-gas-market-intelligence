@@ -21,12 +21,12 @@ def use_project_style():
     })
 
 
-def finish(fig, title, subtitle, path=None):
+def finish(fig, title, subtitle, path=None, source=SOURCE):
     """Add the title, subtitle and source, then optionally save."""
     height = fig.get_figheight()
     fig.text(0.01, 1 + 0.34 / height, title, fontsize=13, fontweight="bold")
     fig.text(0.01, 1 + 0.08 / height, subtitle, fontsize=10, color=MUTED)
-    fig.text(0.01, -0.22 / height, SOURCE, fontsize=8, color=MUTED)
+    fig.text(0.01, -0.22 / height, source, fontsize=8, color=MUTED)
     if path is not None:
         fig.savefig(path, facecolor="white")
 
