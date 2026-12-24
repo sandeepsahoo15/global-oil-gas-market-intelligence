@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "OilGas"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "832c39d4-e54b-4ac1-9ea5-fc759baacb83"
+  }
+}
