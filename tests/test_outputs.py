@@ -15,7 +15,7 @@ def test_powerbi_tables_link_to_each_other():
     tables = export_powerbi.build_tables(countries, prices.load_brent())
     assert tables["country"]["country"].is_unique
     assert tables["year"]["year"].is_unique
-    for name in ["energy", "forecast", "forecast_score"]:
+    for name in ["energy", "forecast", "forecast_score", "producer_group"]:
         assert set(tables[name]["country"]) <= set(tables["country"]["country"])
     for name in ["energy", "price", "forecast"]:
         assert set(tables[name]["year"]) <= set(tables["year"]["year"])

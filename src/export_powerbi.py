@@ -13,6 +13,7 @@ import pandas as pd
 import forecasting as fc
 import oil_data
 import prices
+import segmentation
 
 OUT_DIR = oil_data.ROOT / "data" / "powerbi"
 
@@ -41,6 +42,7 @@ def build_tables(countries, brent):
     info = ["country", "row_type", "region", "opec", "oecd", "eu", "cis"]
     outlook, scores = forecast_tables(countries)
     last_year = outlook["year"].max()
+    group_columns = ["country", "group", *segmentation.FEATURES]
     return {
         "country": countries[info].drop_duplicates(),
         "year": pd.DataFrame({"year": range(countries["year"].min(), last_year + 1)}),
@@ -48,6 +50,7 @@ def build_tables(countries, brent):
         "price": brent.reset_index(),
         "forecast": outlook,
         "forecast_score": scores,
+        "producer_group": segmentation.add_groups(segmentation.producer_facts(countries)).reset_index()[group_columns],
     }
 
 

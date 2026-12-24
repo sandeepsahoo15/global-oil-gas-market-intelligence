@@ -1,0 +1,49 @@
+table 'Producer group'
+	lineageTag: 6e67bbf2-8770-5176-9a0c-03631ebdb52d
+
+	column Country
+		dataType: string
+		lineageTag: 06791541-5ad3-5ab9-9a92-98f4b25f1ebf
+		summarizeBy: none
+		sourceColumn: Country
+
+	column Group
+		dataType: string
+		lineageTag: 16e50035-2dcf-5f04-9580-7bf8b6b9053f
+		summarizeBy: none
+		sourceColumn: Group
+
+	column 'Production mbd'
+		dataType: double
+		isHidden
+		lineageTag: a44bd4d4-cd65-50a0-941b-716dc2df4521
+		summarizeBy: none
+		sourceColumn: Production mbd
+
+	column 'Growth pct a year'
+		dataType: double
+		isHidden
+		lineageTag: e0d8a850-4aa3-5546-bf63-75afc8c14a72
+		summarizeBy: none
+		sourceColumn: Growth pct a year
+
+	column 'Pct of peak'
+		dataType: double
+		isHidden
+		lineageTag: ff2739ab-3425-5f19-9332-76fd1f680417
+		summarizeBy: none
+		sourceColumn: Pct of peak
+
+	partition 'Producer group' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\producer_group.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    // "en-US" reads the decimal points correctly on every computer.
+				    Typed = Table.TransformColumnTypes(Headers, {{"country", type text}, {"group", type text}, {"production_mbd", type number}, {"growth_pct_a_year", type number}, {"pct_of_peak", type number}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"country", "Country"}, {"group", "Group"}, {"production_mbd", "Production mbd"}, {"growth_pct_a_year", "Growth pct a year"}, {"pct_of_peak", "Pct of peak"}})
+				in
+				    Renamed
+
+	annotation PBI_ResultType = Table
