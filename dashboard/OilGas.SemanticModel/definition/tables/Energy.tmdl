@@ -116,6 +116,26 @@ table Energy
 		formatString: 0.0%
 		lineageTag: 7d44ef01-59cf-5609-9b51-f18169b06131
 
+	/// Countries that produced oil in 2025.
+	measure 'Countries in group' = COUNTROWS('Producer group')
+		formatString: 0
+		lineageTag: 1f93b179-bcec-529f-a426-6e98b344dd04
+
+	/// Oil production in 2025.
+	measure 'Group production (mb/d)' = SUM('Producer group'[Production mbd])
+		formatString: #,##0.0
+		lineageTag: d38960f0-dcad-511f-9614-59dc37e54d5b
+
+	/// Average yearly growth. Blank for Guyana, which had no output in 2015. For a group it is the middle country.
+	measure 'Growth a year, 2015-2025' = MEDIAN('Producer group'[Growth pct a year]) / 100
+		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: f73fbf1d-0d62-58e2-802a-4fc2b394e2a6
+
+	/// Compared with the highest year since 1965. For a group it is the middle country.
+	measure '2025 as % of best year' = MEDIAN('Producer group'[Pct of peak]) / 100
+		formatString: 0%
+		lineageTag: ff2b4b49-9f06-51c4-bb21-e62eeb4d3246
+
 	column Country
 		dataType: string
 		isHidden
