@@ -1,0 +1,24 @@
+relationship ac9d9d38-d04d-560c-b0e0-1ea8075fd97d
+	fromColumn: Energy.Country
+	toColumn: Country.Country
+
+relationship 01096083-09b0-579c-bfb4-fb976d50defe
+	fromColumn: Energy.Year
+	toColumn: Year.Year
+
+relationship 23646df4-e5d4-5e4e-981c-bfc151d41ea8
+	fromColumn: Price.Year
+	toColumn: Year.Year
+
+relationship b70d4018-ba2f-5bdd-8e05-4d2fe7478e38
+	fromColumn: Forecast.Country
+	toColumn: Country.Country
+
+relationship 9f7fa21d-9a4e-5093-9530-5ac9aa2edf21
+	fromColumn: Forecast.Year
+	toColumn: Year.Year
+
+relationship 1dffa949-caa9-587c-94e9-463e2e23c706
+	fromColumn: 'Forecast score'.Country
+	toColumn: Country.Country
+

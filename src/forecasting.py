@@ -74,3 +74,35 @@ def score(results):
         for name, rows in results.groupby("method", sort=False)
     }
     return pd.DataFrame(scores).T
+
+
+# The settings notebook 3 explains, kept here so that the Excel workbook, the
+# Power BI tables and the deck all show the same forecast.
+PRODUCERS = ["US", "Saudi Arabia", "Russian Federation"]
+HORIZON = 5
+SELECTION_YEARS = range(2000, 2016)  # the last target year is 2020
+LAST_TRAIN_YEAR = 2020  # 2021 to 2025 is the test
+
+
+def run_country(series, horizon=HORIZON):
+    """Choose a method, test it, then forecast. Returns (method, scores, outlook).
+
+    `series` is one country's production, indexed by year.
+    """
+    series = series.dropna()
+    selection = backtest(series, SELECTION_YEARS, horizon)
+    test = backtest(series, [LAST_TRAIN_YEAR], horizon)
+    scores = pd.concat({"selection": score(selection), "test": score(test)}, names=["stage", "method"])
+    method = scores.loc["selection"]["MAPE"].idxmin()
+
+    past = pd.concat([selection, test])
+    past = past[past["method"] == method]
+    squared_error = (past["forecast"] - past["actual"]) ** 2
+    typical_error = np.sqrt(squared_error.groupby(past["step"]).mean()).to_numpy()
+    forecast = METHODS[method](series.to_numpy(), horizon)
+    first_year = int(series.index[-1]) + 1
+    outlook = pd.DataFrame(
+        {"forecast": forecast, "low": np.maximum(forecast - typical_error, 0), "high": forecast + typical_error},
+        index=pd.RangeIndex(first_year, first_year + horizon, name="year"),
+    )
+    return method, scores, outlook

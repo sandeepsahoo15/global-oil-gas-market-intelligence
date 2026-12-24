@@ -1,6 +1,6 @@
 # Data
 
-The data files are **not stored in this repository**. They belong to the Energy Institute (EI), and I found no licence that clearly allows republishing them here.
+The oil and gas volumes are **not stored in this repository**. They belong to the Energy Institute (EI), and I found no licence that clearly allows republishing them here.
 
 ## Get the data
 
@@ -30,6 +30,15 @@ This creates two files in `data/processed/`.
 
 `country` holds the name of the total, such as `Total World` or `Total OPEC`. The four measures are the same as above.
 
+### `external/brent_annual_eia.csv`: one row per year (stored here)
+
+| Column | Meaning |
+|---|---|
+| `year` | 1987 to 2025. The series starts in May 1987, so that year is not complete |
+| `brent_usd_per_barrel` | Average Europe Brent spot price, US dollars a barrel, not adjusted for inflation |
+
+Source: [US Energy Information Administration](https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=pet&s=rbrte&f=a), release of 21 October 2026. EIA data is in the [public domain](https://www.eia.gov/about/copyrights_reuse.php).
+
 ## Things to know before using it
 
 - **An empty cell is not zero.** It means EI does not list that country separately for that year.
@@ -37,4 +46,4 @@ This creates two files in `data/processed/`.
 - **Overlapping rows were removed.** EI publishes both `Other Africa` and its pieces, such as `Other Eastern Africa`. Only the first is kept. The same applies to South and Central America.
 - **USSR and Russia are separate.** The USSR row covers 1965 to 1984, and Russia starts in 1985.
 - **A few years are missing:** Chad oil 2000 to 2002, Libya gas 2010 and 2011, and Norway gas 1998.
-- **There is no price or trade data** in this file.
+- **There is no price or trade data** in the EI file. Prices come from the EIA file above.

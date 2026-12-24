@@ -222,3 +222,10 @@ data/raw/*
 data/processed/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
+data/powerbi/*
+!data/powerbi/.gitkeep
+# The workbook and deck contain that data too
+outputs/
+
+# Power BI writes these on your own computer
+**/.pbi/

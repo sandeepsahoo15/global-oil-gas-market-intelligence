@@ -1,0 +1,174 @@
+table Energy
+	lineageTag: 9a3543b3-35a5-5968-9b5c-ae6bcd9fd9b6
+
+	/// The latest year with data in the current selection. All volume measures use this one year, so years are never added together.
+	measure 'Data year' = CALCULATE(MAX(Energy[Year]), REMOVEFILTERS(Country))
+		formatString: 0
+		lineageTag: 0f2b5d7d-fe13-5897-af5c-532859da033e
+
+	/// Million barrels a day.
+	measure 'Oil production (mb/d)' =
+			VAR ChosenYear = [Data year]
+			RETURN CALCULATE(SUM(Energy[Oil production kbd]), 'Year'[Year] = ChosenYear) / 1000
+		formatString: #,##0.0
+		lineageTag: 49ba775e-f8e3-50eb-b814-e8d97d0e2fff
+
+	/// Million barrels a day.
+	measure 'Oil consumption (mb/d)' =
+			VAR ChosenYear = [Data year]
+			RETURN CALCULATE(SUM(Energy[Oil consumption kbd]), 'Year'[Year] = ChosenYear) / 1000
+		formatString: #,##0.0
+		lineageTag: fe3985c1-67df-5d8c-9cb9-d83b9485fdd3
+
+	/// Billion cubic metres a year.
+	measure 'Gas production (bcm)' =
+			VAR ChosenYear = [Data year]
+			RETURN CALCULATE(SUM(Energy[Gas production bcm]), 'Year'[Year] = ChosenYear)
+		formatString: #,##0
+		lineageTag: f3da127f-e23b-5cee-b754-001b934b880f
+
+	/// Leaves out the Other and USSR rows. Use it for rankings.
+	measure 'Country production (mb/d)' = CALCULATE([Oil production (mb/d)], KEEPFILTERS(Country[Row type] = "country"))
+		formatString: #,##0.0
+		lineageTag: f23bcad3-a9ab-5a9a-887f-c90e48652c4b
+
+	/// Production divided by the world total for the same year.
+	measure 'Share of world production' = DIVIDE([Oil production (mb/d)], CALCULATE([Oil production (mb/d)], REMOVEFILTERS(Country)))
+		formatString: 0.0%
+		lineageTag: b0643bc5-8084-5da4-b049-55a9239a0b44
+
+	/// Uses the fixed OPEC list from EI for every year. It still includes the UAE, which left in May 2026.
+	measure 'OPEC share of production' =
+			DIVIDE(
+				CALCULATE([Oil production (mb/d)], Country[OPEC flag] = 1, REMOVEFILTERS(Country)),
+				CALCULATE([Oil production (mb/d)], REMOVEFILTERS(Country))
+			)
+		formatString: 0.0%
+		lineageTag: c9711cd2-f3d2-55ba-ad4f-c5f3addf5ec7
+
+	/// Above 1 means more produced than used. Blank when either figure is not reported.
+	measure 'Production / consumption' =
+			VAR Produced = [Oil production (mb/d)]
+			RETURN IF(NOT ISBLANK(Produced), DIVIDE(Produced, [Oil consumption (mb/d)]))
+		formatString: 0.00
+		lineageTag: 0cf1dea9-8b47-5550-bc81-7bd19801d4c1
+
+	/// A country with no figure counts as zero, so new producers show their full output. Blank before 1975.
+	measure 'Production change over 10 years (mb/d)' =
+			VAR ChosenYear = [Data year]
+			VAR EarlierValue = CALCULATE(SUM(Energy[Oil production kbd]), 'Year'[Year] = ChosenYear - 10) / 1000
+			VAR LatestValue = [Country production (mb/d)]
+			VAR IsCountry = CALCULATE(COUNTROWS(Country), KEEPFILTERS(Country[Row type] = "country")) > 0
+			RETURN IF(IsCountry && ChosenYear >= 1975 && NOT (ISBLANK(EarlierValue) && ISBLANK(LatestValue)), LatestValue - EarlierValue)
+		formatString: +0.0;-0.0;0.0
+		lineageTag: bbee8ba7-0dec-54ee-9f8b-0a2abf2c7040
+
+	/// Change from the year before.
+	measure 'Production growth' =
+			VAR ChosenYear = [Data year]
+			VAR EarlierValue = CALCULATE(SUM(Energy[Oil production kbd]), 'Year'[Year] = ChosenYear - 1) / 1000
+			RETURN IF(NOT ISBLANK(EarlierValue), DIVIDE([Oil production (mb/d)] - EarlierValue, EarlierValue))
+		formatString: 0.0%
+		lineageTag: 34cfb079-f7a9-5281-86df-2f37866697de
+
+	/// Average of the latest selected year. Not adjusted for inflation.
+	measure 'Brent price (USD)' =
+			VAR ChosenYear = MAX(Price[Year])
+			RETURN CALCULATE(SUM(Price[Brent USD]), 'Year'[Year] = ChosenYear)
+		formatString: $#,##0.00
+		lineageTag: f5c23b54-0201-5515-86d5-8795a73ea60e
+
+	/// Change from the year before. Starts in 1989, because the 1987 price covers only part of the year.
+	measure 'Brent change' =
+			VAR ChosenYear = MAX(Price[Year])
+			VAR EarlierValue = CALCULATE(SUM(Price[Brent USD]), 'Year'[Year] = ChosenYear - 1)
+			RETURN IF(ChosenYear >= 1989, DIVIDE([Brent price (USD)] - EarlierValue, EarlierValue))
+		formatString: 0.0%
+		lineageTag: a41cd487-16b6-5225-80b6-5a681aa1aaa6
+
+	/// History in the forecast table.
+	measure 'Actual (mb/d)' = SUM(Forecast[Actual mbd])
+		formatString: #,##0.0
+		lineageTag: 2b08e59e-bcd2-53c4-8634-b18400ae02f2
+
+	/// Scenario from data to 2025. Not a prediction.
+	measure 'Outlook (mb/d)' = SUM(Forecast[Forecast mbd])
+		formatString: #,##0.0
+		lineageTag: 226733cf-0c17-5018-8bd0-80f4544fe831
+
+	/// Outlook minus the typical past error.
+	measure 'Outlook low (mb/d)' = SUM(Forecast[Low mbd])
+		formatString: #,##0.0
+		lineageTag: eaeaadbd-09a9-506c-bf3a-55623f711112
+
+	/// Outlook plus the typical past error.
+	measure 'Outlook high (mb/d)' = SUM(Forecast[High mbd])
+		formatString: #,##0.0
+		lineageTag: c5f664e4-4633-5deb-8c5f-04ffdea06161
+
+	/// MAPE on the years used to choose the method.
+	measure 'Average error to 2020' = CALCULATE(AVERAGE('Forecast score'[MAPE]), 'Forecast score'[Stage] = "selection") / 100
+		formatString: 0.0%
+		lineageTag: 2def9294-43e1-5ae6-895c-fd31b5749d8e
+
+	/// MAPE on the test years, which played no part in the choice.
+	measure 'Average error 2021-2025' = CALCULATE(AVERAGE('Forecast score'[MAPE]), 'Forecast score'[Stage] = "test") / 100
+		formatString: 0.0%
+		lineageTag: 7d44ef01-59cf-5609-9b51-f18169b06131
+
+	column Country
+		dataType: string
+		isHidden
+		lineageTag: 27b58e2d-45f8-5791-a041-e2563406a64b
+		summarizeBy: none
+		sourceColumn: Country
+
+	column Year
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0962b591-33c3-59a7-b877-912475362957
+		summarizeBy: none
+		sourceColumn: Year
+
+	column 'Oil production kbd'
+		dataType: double
+		isHidden
+		lineageTag: a63820a7-3824-5aa9-908f-f9b5227317bf
+		summarizeBy: none
+		sourceColumn: Oil production kbd
+
+	column 'Oil consumption kbd'
+		dataType: double
+		isHidden
+		lineageTag: 6fb6ad09-9c13-5fe7-8075-ea39a24ee047
+		summarizeBy: none
+		sourceColumn: Oil consumption kbd
+
+	column 'Gas production bcm'
+		dataType: double
+		isHidden
+		lineageTag: 71a986ad-015c-54ec-a3eb-683181f5d5aa
+		summarizeBy: none
+		sourceColumn: Gas production bcm
+
+	column 'Gas consumption bcm'
+		dataType: double
+		isHidden
+		lineageTag: 097bbdd3-53c9-5115-9ae9-66fb557348a1
+		summarizeBy: none
+		sourceColumn: Gas consumption bcm
+
+	partition Energy = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "\energy.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    // "en-US" reads the decimal points correctly on every computer.
+				    Typed = Table.TransformColumnTypes(Headers, {{"country", type text}, {"year", Int64.Type}, {"oil_production_kbd", type number}, {"oil_consumption_kbd", type number}, {"gas_production_bcm", type number}, {"gas_consumption_bcm", type number}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"country", "Country"}, {"year", "Year"}, {"oil_production_kbd", "Oil production kbd"}, {"oil_consumption_kbd", "Oil consumption kbd"}, {"gas_production_bcm", "Gas production bcm"}, {"gas_consumption_bcm", "Gas consumption bcm"}})
+				in
+				    Renamed
+
+	annotation PBI_ResultType = Table
