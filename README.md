@@ -4,7 +4,7 @@ An independent market-analytics project studying how the global oil market has e
 
 **Status: In progress** (started October 2026)
 
-## Key findings so far
+## Key findings
 
 ![Change in oil production from 2015 to 2025 by country](images/growth_2015_2025.png)
 
@@ -16,7 +16,10 @@ An independent market-analytics project studying how the global oil market has e
 ![Oil production outlook to 2030 for the US, Saudi Arabia and Russia](images/forecast_outlook.png)
 
 - For each country, the forecasting method was chosen on data up to 2020 and then tested on 2021 to 2025. Average errors in the test were 1.7% for the US, 3.6% for Saudi Arabia and 2.6% for Russia. Over 2000 to 2020 the same methods missed by 8% to 12%, so the test period was a kind one.
+- Yearly changes in the Brent price and in world oil production are only loosely linked (correlation 0.31, or 0.11 without the crisis years 2009 and 2020).
 - The outlook uses data to 2025 only. It does not include the 2026 Middle East supply disruptions, so the Saudi line is a "normal year" scenario, not a prediction.
+
+The full write-up is in [reports/market_insights.md](reports/market_insights.md).
 
 ## Objective
 
@@ -38,19 +41,22 @@ Use official energy data to answer genuine market-research questions, then commu
 - **Energy Institute, Statistical Review of World Energy 2026**, consolidated dataset, narrow-format CSV.
 - Coverage: annual data, 1965-2025, country and region level.
 - Core variables: `oilprod_kbd` (oil production, thousand barrels/day), `oilcons_kbd` (oil consumption, thousand barrels/day), plus Region, SubRegion and OPEC/OECD/EU/CIS flags.
-- The data is not stored here. [data/README.md](data/README.md) explains how to get it, and documents units, coverage and limitations.
+- **US Energy Information Administration (EIA)**, average Brent price per year, 1987-2025. This is public domain, so it is stored in `data/external/`.
+- The Energy Institute data is not stored here. [data/README.md](data/README.md) explains how to get it, and documents units, coverage and limitations.
 
-## Planned workflow
+## Workflow
 
 | Step | Description | Status |
 |---|---|---|
 | 1 | [Data exploration and validation](notebooks/01_clean_and_validate.ipynb) (Python) | Done |
 | 2 | Clean oil and gas dataset ([`src/oil_data.py`](src/oil_data.py)) | Done |
-| 3 | [Market analysis](notebooks/02_market_analysis.ipynb): top producers, growth, market share, supply-demand ratio | Done, except prices |
-| 4 | SQL database and analytical queries | Planned |
-| 5 | [Forecasting](notebooks/03_production_forecast.ipynb) with train/test validation (MAE, RMSE, MAPE) | First version done |
-| 6 | Power BI dashboard | Planned |
-| 7 | Written market insights and limitations | Planned |
+| 3 | [Market analysis](notebooks/02_market_analysis.ipynb): top producers, growth, market share, supply-demand ratio | Done |
+| 4 | [Prices and volumes](notebooks/04_prices.ipynb): Brent price against production and consumption | Done |
+| 5 | [SQL database and analytical queries](sql/README.md) (MySQL) | Done |
+| 6 | [Forecasting](notebooks/03_production_forecast.ipynb) with train/test validation (MAE, RMSE, MAPE) | Done |
+| 7 | Excel workbook ([`src/build_excel.py`](src/build_excel.py)) | Done |
+| 8 | [Power BI dashboard](dashboard/README.md) | Built, not yet tested in Power BI Desktop |
+| 9 | [Written market insights and limitations](reports/market_insights.md) | Done |
 
 ## Methods
 
@@ -65,6 +71,8 @@ Use official energy data to answer genuine market-research questions, then commu
 pip install -r requirements.txt
 # download the data first: see data/README.md
 python src/oil_data.py     # build the clean tables
+python src/build_excel.py  # build the Excel workbook in outputs/
+python src/export_powerbi.py  # write the tables for Power BI
 python -m pytest           # run the tests
 jupyter notebook notebooks/
 ```
@@ -73,24 +81,24 @@ jupyter notebook notebooks/
 
 ```
 data/        how to get the data, and the data dictionary
-notebooks/   cleaning, market analysis, forecasting
+notebooks/   cleaning, market analysis, forecasting, prices
 src/         reusable Python modules
-tests/       checks for the cleaning and forecasting code
+tests/       checks for the Python code
 images/      charts made by the notebooks
-sql/         schema and analytical queries (planned)
-dashboard/   Power BI file (planned)
-reports/     market insights (planned)
+sql/         schema and analytical queries
+dashboard/   Power BI project
+reports/     market insights
 ```
 
 ## Tech stack
 
-Python (pandas, NumPy, Matplotlib, scikit-learn), SQL (MySQL), Power BI (Power Query, DAX), Excel, Git/GitHub.
+Python (pandas, NumPy, Matplotlib, scikit-learn, openpyxl), SQL (MySQL), Power BI (Power Query, DAX), Excel, Git/GitHub.
 
 ## Limitations
 
-The EI file has no price data, so research question 7 needs another source.
+Prices are yearly averages and are not adjusted for inflation.
 
-Production and consumption figures are not trade flows, so exporter/importer status will use actual trade data where used. Correlations in this project are not claimed as causal.
+Production and consumption figures are not trade flows, so this project does not say who exports or imports. Correlations in this project are not claimed as causal.
 
 ## License
 
