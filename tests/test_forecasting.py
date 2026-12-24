@@ -30,3 +30,12 @@ def test_backtest_never_shows_future_values_to_a_method():
     result = fc.backtest(series, [2010, 2014], horizon=5, methods={"spy": spy})
     assert seen == [10, 14]
     assert result["year"].tolist() == [*range(2011, 2016), *range(2015, 2020)]
+
+
+def test_run_country_picks_the_method_that_fits():
+    series = pd.Series(np.arange(100.0, 161.0), index=range(1965, 2026))  # rises by 1 each year
+    method, scores, outlook = fc.run_country(series)
+    assert method != "No change"
+    assert scores.loc[("test", method), "MAPE"] == pytest.approx(0)
+    assert outlook.index.tolist() == [2026, 2027, 2028, 2029, 2030]
+    assert outlook["forecast"].tolist() == pytest.approx([161, 162, 163, 164, 165])
