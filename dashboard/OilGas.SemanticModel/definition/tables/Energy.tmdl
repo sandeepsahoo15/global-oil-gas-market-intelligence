@@ -56,18 +56,18 @@ table Energy
 	/// A country with no figure counts as zero, so new producers show their full output. Blank before 1975.
 	measure 'Production change over 10 years (mb/d)' =
 			VAR ChosenYear = [Data year]
-			VAR Before = CALCULATE(SUM(Energy[Oil production kbd]), 'Year'[Year] = ChosenYear - 10) / 1000
-			VAR After = [Country production (mb/d)]
+			VAR EarlierValue = CALCULATE(SUM(Energy[Oil production kbd]), 'Year'[Year] = ChosenYear - 10) / 1000
+			VAR LatestValue = [Country production (mb/d)]
 			VAR IsCountry = CALCULATE(COUNTROWS(Country), KEEPFILTERS(Country[Row type] = "country")) > 0
-			RETURN IF(IsCountry && ChosenYear >= 1975 && NOT (ISBLANK(Before) && ISBLANK(After)), After - Before)
+			RETURN IF(IsCountry && ChosenYear >= 1975 && NOT (ISBLANK(EarlierValue) && ISBLANK(LatestValue)), LatestValue - EarlierValue)
 		formatString: +0.0;-0.0;0.0
 		lineageTag: bbee8ba7-0dec-54ee-9f8b-0a2abf2c7040
 
 	/// Change from the year before.
 	measure 'Production growth' =
 			VAR ChosenYear = [Data year]
-			VAR Before = CALCULATE(SUM(Energy[Oil production kbd]), 'Year'[Year] = ChosenYear - 1) / 1000
-			RETURN IF(NOT ISBLANK(Before), DIVIDE([Oil production (mb/d)] - Before, Before))
+			VAR EarlierValue = CALCULATE(SUM(Energy[Oil production kbd]), 'Year'[Year] = ChosenYear - 1) / 1000
+			RETURN IF(NOT ISBLANK(EarlierValue), DIVIDE([Oil production (mb/d)] - EarlierValue, EarlierValue))
 		formatString: 0.0%
 		lineageTag: 34cfb079-f7a9-5281-86df-2f37866697de
 
@@ -81,8 +81,8 @@ table Energy
 	/// Change from the year before. Starts in 1989, because the 1987 price covers only part of the year.
 	measure 'Brent change' =
 			VAR ChosenYear = MAX(Price[Year])
-			VAR Before = CALCULATE(SUM(Price[Brent USD]), 'Year'[Year] = ChosenYear - 1)
-			RETURN IF(ChosenYear >= 1989, DIVIDE([Brent price (USD)] - Before, Before))
+			VAR EarlierValue = CALCULATE(SUM(Price[Brent USD]), 'Year'[Year] = ChosenYear - 1)
+			RETURN IF(ChosenYear >= 1989, DIVIDE([Brent price (USD)] - EarlierValue, EarlierValue))
 		formatString: 0.0%
 		lineageTag: a41cd487-16b6-5225-80b6-5a681aa1aaa6
 
