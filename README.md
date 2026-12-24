@@ -55,7 +55,7 @@ Use official energy data to answer genuine market-research questions, then commu
 | 5 | [SQL database and analytical queries](sql/README.md) (MySQL) | Done |
 | 6 | [Forecasting](notebooks/03_production_forecast.ipynb) with train/test validation (MAE, RMSE, MAPE) | Done |
 | 7 | Excel workbook ([`src/build_excel.py`](src/build_excel.py)) | Done |
-| 8 | [Power BI dashboard](dashboard/README.md) | Built, not yet tested in Power BI Desktop |
+| 8 | [Power BI dashboard](dashboard/README.md) | Done |
 | 9 | [Written market insights and limitations](reports/market_insights.md) | Done |
 
 ## Methods
