@@ -83,3 +83,4 @@ K-Means put 49 of the 50 producers into three groups, using size, ten-year growt
 - Volumes: Energy Institute, Statistical Review of World Energy 2026
 - Prices: [US Energy Information Administration, Europe Brent Spot Price FOB, annual](https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=pet&s=rbrte&f=a) (release of 21 October 2026)
 - UAE leaving OPEC: [Journal of Petroleum Technology](https://jpt.spe.org/uae-to-exit-opec-after-60-years-citing-new-market-reality)
+- 2026 supply disruptions: [EIA, Short-Term Energy Outlook](https://www.eia.gov/outlooks/steo/report/global_oil.php) (updated every month)
