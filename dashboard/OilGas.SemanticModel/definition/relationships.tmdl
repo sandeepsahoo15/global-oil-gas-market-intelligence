@@ -22,3 +22,7 @@ relationship 1dffa949-caa9-587c-94e9-463e2e23c706
 	fromColumn: 'Forecast score'.Country
 	toColumn: Country.Country
 
+relationship aebaa40a-5410-53bb-9748-db5bad4cf915
+	fromColumn: 'Producer group'.Country
+	toColumn: Country.Country
+

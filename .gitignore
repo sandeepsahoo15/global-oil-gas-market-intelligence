@@ -229,3 +229,5 @@ outputs/
 
 # Power BI writes these on your own computer
 **/.pbi/
+# A .pbix file holds the data inside
+*.pbix

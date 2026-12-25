@@ -2,7 +2,9 @@
 
 An independent market-analytics project studying how the global oil market has evolved since 1965: who produces and consumes oil, how supply has shifted between regions, how important OPEC is, and what a reasonable production outlook looks like.
 
-**Status: In progress** (started October 2026)
+**Status: finished** (October to December 2026)
+
+![Overview of the main results](images/overview.png)
 
 ## Key findings
 
@@ -12,6 +14,9 @@ An independent market-analytics project studying how the global oil market has e
 - The US, Saudi Arabia and Russia produce 43% of the world's oil.
 - The group of countries EI flags as OPEC produced 50% of the world's oil in 1973 and 34% in 2025. That fixed list includes the UAE, which left OPEC in May 2026.
 - The US has produced more oil than it consumes since 2023. China produces a quarter of what it uses.
+- Three groups describe 49 of the 50 producers. Fifteen "growing or steady" countries make 81% of the world's oil. The other 34 have passed their peak, and most are still shrinking.
+
+![Oil producers in three groups](images/producer_groups.png)
 
 ![Oil production outlook to 2030 for the US, Saudi Arabia and Russia](images/forecast_outlook.png)
 
@@ -19,7 +24,17 @@ An independent market-analytics project studying how the global oil market has e
 - Yearly changes in the Brent price and in world oil production are only loosely linked (correlation 0.31, or 0.11 without the crisis years 2009 and 2020).
 - The outlook uses data to 2025 only. It does not include the 2026 Middle East supply disruptions, so the Saudi line is a "normal year" scenario, not a prediction.
 
-The full write-up is in [reports/market_insights.md](reports/market_insights.md).
+The [project report](reports/project_report.pdf) puts the results and six recommendations in an 8-page PDF. [reports/market_insights.md](reports/market_insights.md) adds what each result means for an analyst.
+
+## Dashboard
+
+The Power BI report has six pages. [dashboard/README.md](dashboard/README.md) explains how to open it and how each measure works.
+
+| | |
+|---|---|
+| ![Overview page](images/powerbi_overview.png) | ![Producers page](images/powerbi_producers.png) |
+| ![Producer groups page](images/powerbi_producer_groups.png) | ![Balance and OPEC page](images/powerbi_balance_opec.png) |
+| ![Prices page](images/powerbi_prices.png) | ![Forecast page](images/powerbi_forecast.png) |
 
 ## Objective
 
@@ -35,6 +50,7 @@ Use official energy data to answer genuine market-research questions, then commu
 6. Which countries show sustained production growth or decline?
 7. How are production, consumption and prices related (correlation, not causation)?
 8. Can historical data support a reasonable production outlook for major producers?
+9. Which producers behave alike?
 
 ## Data source
 
@@ -46,23 +62,25 @@ Use official energy data to answer genuine market-research questions, then commu
 
 ## Workflow
 
-| Step | Description | Status |
-|---|---|---|
-| 1 | [Data exploration and validation](notebooks/01_clean_and_validate.ipynb) (Python) | Done |
-| 2 | Clean oil and gas dataset ([`src/oil_data.py`](src/oil_data.py)) | Done |
-| 3 | [Market analysis](notebooks/02_market_analysis.ipynb): top producers, growth, market share, supply-demand ratio | Done |
-| 4 | [Prices and volumes](notebooks/04_prices.ipynb): Brent price against production and consumption | Done |
-| 5 | [SQL database and analytical queries](sql/README.md) (MySQL) | Done |
-| 6 | [Forecasting](notebooks/03_production_forecast.ipynb) with train/test validation (MAE, RMSE, MAPE) | Done |
-| 7 | Excel workbook ([`src/build_excel.py`](src/build_excel.py)) | Done |
-| 8 | [Power BI dashboard](dashboard/README.md) | Done |
-| 9 | [Written market insights and limitations](reports/market_insights.md) | Done |
+| Step | Description |
+|---|---|
+| 1 | [Data exploration and validation](notebooks/01_clean_and_validate.ipynb) (Python) |
+| 2 | Clean oil and gas dataset ([`src/oil_data.py`](src/oil_data.py)) |
+| 3 | [Market analysis](notebooks/02_market_analysis.ipynb): top producers, growth, market share, supply-demand ratio |
+| 4 | [Prices and volumes](notebooks/04_prices.ipynb): Brent price against production and consumption |
+| 5 | [SQL database and 22 analytical queries](sql/README.md) (MySQL) |
+| 6 | [Forecasting](notebooks/03_production_forecast.ipynb) with train/test validation (MAE, RMSE, MAPE) |
+| 7 | [Producer groups](notebooks/05_producer_groups.ipynb) with K-Means ([`src/segmentation.py`](src/segmentation.py)) |
+| 8 | Excel workbook ([`src/build_excel.py`](src/build_excel.py)) |
+| 9 | [Power BI dashboard](dashboard/README.md) |
+| 10 | [Market insights, recommendations and limitations](reports/market_insights.md) |
 
 ## Methods
 
 - **Market share** = country production / global production x 100
 - **Growth rate** = (production this year - production last year) / production last year x 100
 - **Supply-demand ratio** = production / consumption
+- **Producer groups** = K-Means on size, ten-year growth and 2025 output as a share of the country's best year. The groups overlap (silhouette score 0.39, where 1 is a clean split), so they describe patterns and are not official categories.
 - Forecasts are evaluated on held-out years, and results (including poor ones) are reported honestly.
 
 ## Run it yourself
@@ -70,24 +88,24 @@ Use official energy data to answer genuine market-research questions, then commu
 ```
 pip install -r requirements.txt
 # download the data first: see data/README.md
-python src/oil_data.py     # build the clean tables
-python src/build_excel.py  # build the Excel workbook in outputs/
-python src/export_powerbi.py  # write the tables for Power BI
+python src/run_all.py      # clean tables, SQL, groups, workbook, Power BI tables
 python -m pytest           # run the tests
 jupyter notebook notebooks/
 ```
+
+The SQL step needs MySQL 8. Set `MYSQL_USER` and `MYSQL_PASSWORD` first if your login needs them. Without MySQL, that step is skipped and the rest still runs.
 
 ## Repository structure
 
 ```
 data/        how to get the data, and the data dictionary
-notebooks/   cleaning, market analysis, forecasting, prices
+notebooks/   cleaning, market analysis, forecasting, prices, producer groups
 src/         reusable Python modules
 tests/       checks for the Python code
-images/      charts made by the notebooks
+images/      charts and dashboard screenshots
 sql/         schema and analytical queries
 dashboard/   Power BI project
-reports/     market insights
+reports/     project report (PDF), market insights and recommendations
 ```
 
 ## Tech stack

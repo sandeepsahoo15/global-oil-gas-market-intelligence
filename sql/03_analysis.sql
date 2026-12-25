@@ -3,6 +3,7 @@
 
 USE oil_market;
 
+-- @name: 01_top_producers
 -- 1. Who are the ten largest oil producers in 2025, and what is their share?
 --    New idea: a window function. SUM(...) OVER () adds up all rows without
 --    collapsing them into one, so each row can be compared with the total.
@@ -22,6 +23,7 @@ WHERE row_type = 'country' AND oil_production_kbd IS NOT NULL
 ORDER BY position
 LIMIT 10;
 
+-- @name: 02_growth_2015_2025
 -- 2. Which countries added or lost the most between 2015 and 2025?
 --    COALESCE counts "not reported" as zero, because countries such as Guyana
 --    started producing after 2015.
@@ -35,6 +37,7 @@ GROUP BY e.country_name
 HAVING change_mbd <> 0
 ORDER BY change_mbd DESC;
 
+-- @name: 03_region_share
 -- 3. How has each region's share of world production changed?
 SELECT c.region,
        ROUND(SUM(CASE WHEN e.year = 1965 THEN e.oil_production_kbd END) / MAX(CASE WHEN e.year = 1965 THEN w.oil_production_kbd END) * 100, 1) AS share_1965,
@@ -46,6 +49,7 @@ JOIN world_totals AS w ON w.year = e.year AND w.total_name = 'Total World'
 GROUP BY c.region
 ORDER BY share_2025 DESC;
 
+-- @name: 04_opec_share
 -- 4. How has the share of EI's OPEC group changed?
 --    The list of members is fixed, so this is not the membership of each year.
 SELECT e.year,
@@ -56,6 +60,7 @@ WHERE e.year IN (1965, 1973, 1985, 1995, 2005, 2015, 2025)
 GROUP BY e.year
 ORDER BY e.year;
 
+-- @name: 05_supply_demand_ratio
 -- 5. Who produced more oil than they used in 2025?
 --    Supply-demand ratio = production / consumption. Above 1 means more
 --    produced than used. It is a hint about trade, not a trade figure.
@@ -69,6 +74,7 @@ WHERE e.year = 2025 AND c.row_type = 'country'
   AND e.oil_production_kbd >= 1000 AND e.oil_consumption_kbd IS NOT NULL
 ORDER BY supply_demand_ratio DESC;
 
+-- @name: 06_below_peak
 -- 6. Which large producers are furthest below their best year?
 --    ROW_NUMBER() numbers each country's years from highest output to lowest,
 --    so number 1 is the peak.
@@ -90,6 +96,7 @@ WHERE p.place = 1 AND p.oil_production_kbd >= 1000 AND n.oil_production_kbd IS N
 ORDER BY pct_of_peak
 LIMIT 10;
 
+-- @name: 07_price_and_production
 -- 7. How did world production and the Brent price change each year?
 --    LAG() reads the value from the year before.
 WITH yearly AS (

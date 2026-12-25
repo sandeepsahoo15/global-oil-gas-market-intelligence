@@ -8,7 +8,7 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
-annotation PBI_QueryOrder = ["DataFolder", "Country", "Year", "Energy", "Price", "Forecast", "Forecast score"]
+annotation PBI_QueryOrder = ["DataFolder", "Country", "Year", "Energy", "Price", "Forecast", "Forecast score", "Producer group"]
 
 ref table Country
 ref table Year
@@ -16,4 +16,5 @@ ref table Energy
 ref table Price
 ref table Forecast
 ref table 'Forecast score'
+ref table 'Producer group'
 
