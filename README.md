@@ -24,7 +24,7 @@ An independent market-analytics project studying how the global oil market has e
 - Yearly changes in the Brent price and in world oil production are only loosely linked (correlation 0.31, or 0.11 without the crisis years 2009 and 2020).
 - The outlook uses data to 2025 only. It does not include the 2026 Middle East supply disruptions, so the Saudi line is a "normal year" scenario, not a prediction.
 
-The [project report](reports/project_report.pdf) puts the results and six recommendations in an 8-page PDF. [reports/market_insights.md](reports/market_insights.md) adds what each result means for an analyst.
+[reports/market_insights.md](reports/market_insights.md) explains what each result means for an analyst and gives six recommendations.
 
 ## Dashboard
 
@@ -105,7 +105,7 @@ tests/       checks for the Python code
 images/      charts and dashboard screenshots
 sql/         schema and analytical queries
 dashboard/   Power BI project
-reports/     project report (PDF), market insights and recommendations
+reports/     market insights and recommendations
 ```
 
 ## Tech stack
